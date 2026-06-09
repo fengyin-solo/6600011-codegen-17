@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { EEGData, BandPower, BrainState, CorrelationData, Recording, RecordingFrame, PlaybackState } from '../types';
+import { EEGData, BandPower, BrainState, CorrelationData, Recording, RecordingFrame, PlaybackState, ScenarioTemplate } from '../types';
 
 const STORAGE_KEY = 'eeg_recordings';
 
@@ -32,6 +32,7 @@ interface EEGState {
   playbackMode: boolean;
   activeRecording: Recording | null;
   playbackState: PlaybackState;
+  activeTemplate: ScenarioTemplate | null;
   setEEGData: (d: EEGData | null) => void;
   setChannel: (c: string) => void;
   setBandPower: (b: BandPower | null) => void;
@@ -47,6 +48,8 @@ interface EEGState {
   setPlaybackTime: (time: number) => void;
   togglePlayback: () => void;
   setPlaybackPlaying: (playing: boolean) => void;
+  applyTemplate: (template: ScenarioTemplate) => void;
+  clearTemplate: () => void;
 }
 
 export const useEEGStore = create<EEGState>((set, get) => ({
@@ -67,6 +70,7 @@ export const useEEGStore = create<EEGState>((set, get) => ({
     currentTime: 0,
     currentFrame: null,
   },
+  activeTemplate: null,
   setEEGData: (d) => set({ eegData: d }),
   setChannel: (c) => set({ selectedChannel: c }),
   setBandPower: (b) => set({ bandPower: b }),
@@ -192,5 +196,16 @@ export const useEEGStore = create<EEGState>((set, get) => ({
         isPlaying: playing,
       },
     });
+  },
+  applyTemplate: (template) => {
+    set({
+      activeTemplate: template,
+      selectedChannel: template.recommendedChannel,
+      playbackMode: false,
+      activeRecording: null,
+    });
+  },
+  clearTemplate: () => {
+    set({ activeTemplate: null });
   },
 }));

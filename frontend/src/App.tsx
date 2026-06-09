@@ -5,6 +5,7 @@ import { ChannelSelector } from './components/ChannelSelector';
 import { BrainStateDashboard } from './components/BrainStateDashboard';
 import { CorrelationChart } from './components/CorrelationChart';
 import { RecordingPanel } from './components/RecordingPanel';
+import { ScenarioTemplatePanel } from './components/ScenarioTemplatePanel';
 
 const App: React.FC = () => (
   <div style={{ display: 'flex', height: '100vh', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
@@ -23,6 +24,7 @@ const App: React.FC = () => (
           <CorrelationChart />
         </div>
         <div style={{ flex: '0 0 340px', maxWidth: '400px' }}>
+          <ScenarioTemplatePanel />
           <BrainStateDashboard />
           <RecordingPanel />
         </div>

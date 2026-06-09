@@ -40,6 +40,7 @@ export const RecordingPanel: React.FC = () => {
     togglePlayback,
     setPlaybackPlaying,
     selectedChannel,
+    activeTemplate,
   } = useEEGStore();
 
   const [recordingName, setRecordingName] = useState('');
@@ -94,6 +95,10 @@ export const RecordingPanel: React.FC = () => {
   };
 
   const handleStopRecording = () => {
+    if (activeTemplate) {
+      const templateName = `${activeTemplate.name} - ${new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
+      setRecordingName(templateName);
+    }
     setShowNameDialog(true);
   };
 
@@ -146,7 +151,9 @@ export const RecordingPanel: React.FC = () => {
               style={{
                 width: '100%',
                 padding: '12px',
-                background: 'linear-gradient(135deg, #d32f2f, #b71c1c)',
+                background: activeTemplate
+                  ? `linear-gradient(135deg, ${activeTemplate.color}, ${activeTemplate.color}cc)`
+                  : 'linear-gradient(135deg, #d32f2f, #b71c1c)',
                 color: '#fff',
                 border: 'none',
                 borderRadius: '8px',
@@ -158,12 +165,15 @@ export const RecordingPanel: React.FC = () => {
                 justifyContent: 'center',
                 gap: '8px',
                 transition: 'transform 0.2s',
+                boxShadow: activeTemplate ? `0 2px 8px ${activeTemplate.color}40` : undefined,
               }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
               onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             >
               <span style={{ fontSize: '16px' }}>⏺</span>
-              开始录制 ({CHANNEL_NAMES[selectedChannel] || selectedChannel})
+              {activeTemplate
+                ? `${activeTemplate.icon} 开始${activeTemplate.name}采集`
+                : `开始录制 (${CHANNEL_NAMES[selectedChannel] || selectedChannel})`}
             </button>
           ) : (
             <div>
@@ -172,19 +182,28 @@ export const RecordingPanel: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '12px',
-                background: '#ffebee',
+                background: activeTemplate
+                  ? `${activeTemplate.color}10`
+                  : '#ffebee',
                 borderRadius: '8px',
                 marginBottom: '12px',
+                border: activeTemplate ? `1px solid ${activeTemplate.color}30` : undefined,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{
                     width: '10px',
                     height: '10px',
                     borderRadius: '50%',
-                    background: '#d32f2f',
+                    background: activeTemplate ? activeTemplate.color : '#d32f2f',
                     animation: 'pulse 1s infinite',
                   }} />
-                  <span style={{ fontSize: '13px', fontWeight: 500, color: '#d32f2f' }}>录制中</span>
+                  <span style={{
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    color: activeTemplate ? activeTemplate.color : '#d32f2f',
+                  }}>
+                    录制中{activeTemplate ? ` · ${activeTemplate.name}` : ''}
+                  </span>
                 </div>
                 <span style={{ fontSize: '14px', fontWeight: 600, color: '#333' }}>
                   {formatDuration(elapsedTime)} · {currentRecordingFrames.length} 帧
